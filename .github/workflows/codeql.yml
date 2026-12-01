@@ -43,7 +43,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: askalf/ci/actions/checkout-with-retry@31f76084ca4c93e68ddf69ae1c0e1bb839cf8dd2 # main 2026-12-01, askalf/ci#275
+        uses: askalf/ci/actions/checkout-with-retry@a5b2a0c1789fac329f9dd16e1cb81e89e9ba50cb # main 2026-12-01, askalf/ci#278
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
