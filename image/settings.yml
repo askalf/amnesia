@@ -40,7 +40,9 @@ general:
   instance_name: "amnesia"
   privacypolicy_url: false
   donation_url: false
-  contact_url: false
+  # Wikipedia, Wikidata and OpenStreetMap do not load without a contact, and SearXNG
+  # adds it to the User-Agent it sends as itself. It names this instance, never the searcher.
+  contact_url: "https://amnesia.sprayberrylabs.com/"
   enable_metrics: false
 
 search:
@@ -138,14 +140,7 @@ engines:
     disabled: false
     weight: 0.3
 
-  - name: presearch
-    disabled: true    # two-step flow ignores the engine timeout; pins searches at ~5 s when it stalls
-    weight: 1.0
-    timeout: 3.0
-
   # ---- permanently broken, for everyone ----
-  - name: ask          # HTTP 404 on every request
-    disabled: true
   - name: yep          # API returns 501 Not Implemented
     disabled: true
   - name: mwmbl        # response parser crashes (IndexError)
@@ -256,10 +251,6 @@ engines:
     disabled: false
 
   # ---- SOCIAL ----
-  - name: reddit
-    disabled: false
-    weight: 1.5
-
   - name: mastodon hashtags
     disabled: false
 
