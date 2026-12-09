@@ -9,7 +9,7 @@
 # Dependabot keeps it current. There is no RUN step: nothing is installed or
 # downloaded at build time, so the image is the base plus the files below, and
 # a multi-arch build needs no emulation. See docs/self-host.md.
-FROM searxng/searxng@sha256:1a143665b6445079d1cd5b6facdf599d22ac9c29698dd2e7d15eb9b5f5a854cc
+FROM searxng/searxng@sha256:649ac027b32c7175cd21f7dfb52d2aac208a4366d8fdb5df9861320b8c377581
 
 LABEL org.opencontainers.image.title="amnesia" \
       org.opencontainers.image.description="Privacy meta-search: the amnesia.sprayberrylabs.com front end and SearXNG in one container. Search the web. Remember nothing." \

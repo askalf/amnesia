@@ -38,5 +38,7 @@ else
   fi
 fi
 
-echo "amnesia: SearXNG $SEARXNG_VERSION, SPA at / (amnesia_app:app)"
+# The pinned base names its release in __SEARXNG_VERSION (older SearXNG images
+# used SEARXNG_VERSION); set -u stops the container on a name the base does not set.
+echo "amnesia: SearXNG $__SEARXNG_VERSION, SPA at / (amnesia_app:app)"
 exec /usr/local/searxng/.venv/bin/granian amnesia_app:app

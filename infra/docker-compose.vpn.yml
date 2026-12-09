@@ -74,7 +74,7 @@ services:
 
   searxng:
     # Pinned to the same known-good digest as docker-compose.yml.
-    image: searxng/searxng@sha256:1a143665b6445079d1cd5b6facdf599d22ac9c29698dd2e7d15eb9b5f5a854cc
+    image: searxng/searxng@sha256:649ac027b32c7175cd21f7dfb52d2aac208a4366d8fdb5df9861320b8c377581
     container_name: ${AMNESIA_NAME_PREFIX:-amnesia}-searxng
     # No interface of its own: every packet is gluetun's problem.
     network_mode: "service:gluetun"
