@@ -30,6 +30,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exited before the server came up. It reads the new name, and the image
   and both hosted Compose files move to that release together
   (`649ac02`), so the three pins still match.
+- **The fuzz toolchain no longer carries a vulnerable `tar`.** `@jazzer.js/core`
+  reaches `tar` 7 through `cmake-js`, and every open advisory against it
+  (19 Dependabot alerts, and the 23 behind Scorecard's Vulnerabilities 0)
+  is fixed only in `tar` 8.0.2 or later. An `overrides` entry pins `tar`
+  to `^8.0.2`. Only the fuzz devDependency used it; nothing the site or
+  the Worker ships changes. `tar` 8 needs Node 22, so the repo's tooling
+  now asks for Node 22 too, the version every workflow already uses.
 - **The deploy docs point at the right steps.** `infra/DEPLOY.md` step 4
   now holds the deploy token's recipe (the three permissions the Worker
   deploy needs, and how to renew it), which the canary's error names; it
