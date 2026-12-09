@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from the page, and the CSP no longer allows its two origins.
 
 ### Fixed
+- **The image starts on the current SearXNG release.** Newer SearXNG
+  images carry their version in `__SEARXNG_VERSION` instead of
+  `SEARXNG_VERSION`, and the entrypoint, which stops on an unset name,
+  exited before the server came up. It reads the new name, and the image
+  and both hosted Compose files move to that release together
+  (`649ac02`), so the three pins still match.
 - **The fuzz toolchain no longer carries a vulnerable `tar`.** `@jazzer.js/core`
   reaches `tar` 7 through `cmake-js`, and every open advisory against it
   (19 Dependabot alerts, and the 23 behind Scorecard's Vulnerabilities 0)
