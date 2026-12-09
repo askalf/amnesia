@@ -32,7 +32,9 @@ general:
   instance_name: "amnesia"
   privacypolicy_url: false
   donation_url: false
-  contact_url: false
+  # Wikipedia, Wikidata and OpenStreetMap do not load without a contact, and SearXNG
+  # adds it to the User-Agent it sends as itself. It names this instance, never the searcher.
+  contact_url: "https://amnesia.sprayberrylabs.com/"
   enable_metrics: true         # /stats on host loopback only — see header
 
 search:
@@ -124,11 +126,6 @@ engines:
     disabled: false
     weight: 1.0
 
-  - name: presearch
-    disabled: true    # 2026-08-15: 7/7 probe timeouts, zero results behind VPN; its 2-step token+query flow ignores the engine timeout and pinned every search at ~5.2s
-    weight: 1.0
-    timeout: 3.0
-
   # ============================================
   # GENERAL — VPN-flaky (self-suspend on 403, low cost to keep)
   # ============================================
@@ -181,8 +178,6 @@ engines:
     disabled: true
 
   # ---- DISABLED: permanently broken, not VPN-flaky (waste every query) ----
-  - name: ask          # returns HTTP 404 on every request
-    disabled: true
   - name: yep          # API returns 501 Not Implemented
     disabled: true
   - name: mwmbl        # response parser crashes (IndexError)
@@ -314,10 +309,6 @@ engines:
   # ============================================
   # SOCIAL
   # ============================================
-  - name: reddit
-    disabled: false
-    weight: 1.5
-
   - name: mastodon hashtags
     disabled: false
 
