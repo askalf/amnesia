@@ -10,7 +10,7 @@
     "check:links": "node scripts/check-readme-links.mjs"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22"
   },
   "devDependencies": {
     "@jazzer.js/core": "^4.0.0"
