@@ -29,7 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the settings named none, so they dropped out after the update. The
   settings now name the amnesia site; SearXNG adds it to the User-Agent it
   sends as itself, which says nothing about who is searching. If you run the
-  image under your own name, set `general.contact_url` to your own page.
+  image under your own name, set `general.contact_url` to your own page: the
+  image's default names the amnesia project, not your instance. The image's
+  smoke test now fails when any of the three is missing from `/config`.
   That release also drops the Reddit, Ask and Presearch engines, so their
   entries are gone (Ask and Presearch were already disabled).
 - **The image starts on the current SearXNG release.** Newer SearXNG

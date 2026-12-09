@@ -98,6 +98,17 @@ if isinstance(data, dict):
     print("info  %d results; unresponsive engines: %s" % (
         len(data.get("results", [])), ", ".join(e[0] for e in data.get("unresponsive_engines", [])) or "none"))
 
+# SearXNG skips an engine whose setup fails and still serves the rest, so a
+# search can pass with engines missing. Wikipedia, Wikidata and OpenStreetMap
+# load only when general.contact_url is set; /config lists the engines that loaded.
+status, _, body = get("/config")
+try:
+    loaded = {e.get("name"): e.get("enabled") for e in json.loads(body).get("engines", [])}
+except (ValueError, AttributeError):
+    loaded = {}
+for name in ("wikipedia", "wikidata", "openstreetmap"):
+    check(status == 200 and loaded.get(name) is True, "%s engine loaded and enabled (/config)" % name)
+
 status, _, body = get("/autocompleter?q=amne")
 check(status == 200, "/autocompleter answers")
 

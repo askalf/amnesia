@@ -22,9 +22,8 @@
 # meant for one person or a household. Exposed to the internet, put a gate or
 # a rate limit in front of it.
 #
-# Engines permanently broken for everyone (ask, yep, mwmbl, wiby) and
-# presearch (its two-step flow ignores the engine timeout and pins every
-# search at ~5 s when it stalls) stay off. Weights are the hosted instance's.
+# Engines permanently broken for everyone (yep, mwmbl, wiby) stay off.
+# Weights are the hosted instance's.
 # Timeouts are too: every engine shares the 3 s request_timeout, and the few
 # whose upstream default is longer are pinned to it, because a search waits
 # for its slowest engine. That includes the engines enabled only here: from a
@@ -41,7 +40,8 @@ general:
   privacypolicy_url: false
   donation_url: false
   # Wikipedia, Wikidata and OpenStreetMap do not load without a contact, and SearXNG
-  # adds it to the User-Agent it sends as itself. It names this instance, never the searcher.
+  # adds it to the User-Agent it sends as itself, which says nothing about the searcher.
+  # This default names the amnesia project, not your instance: put your own page here.
   contact_url: "https://amnesia.sprayberrylabs.com/"
   enable_metrics: false
 
