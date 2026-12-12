@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@51ae869b3d3620d23d09b8f31b956e0ad7349ce0 # main 2026-12-12, askalf/ci#306
+      - uses: askalf/ci/actions/checkout-with-retry@041291c2272618aede0ff6de60acd9e572ad231d # main 2026-12-12, askalf/ci#308
         with:
           persist-credentials: false
 
@@ -108,7 +108,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@51ae869b3d3620d23d09b8f31b956e0ad7349ce0 # main 2026-12-12, askalf/ci#306
+      - uses: askalf/ci/actions/checkout-with-retry@041291c2272618aede0ff6de60acd9e572ad231d # main 2026-12-12, askalf/ci#308
         with:
           persist-credentials: false
 
