@@ -31,7 +31,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@041291c2272618aede0ff6de60acd9e572ad231d # main 2026-12-12, askalf/ci#308
+      - uses: askalf/ci/actions/checkout-with-retry@419fe1a7234b566fe2fa86a10cd337af58ec8844 # main 2026-12-13, askalf/ci#311
         with:
           # The push below runs as this token; see the header for why a PAT.
           token: ${{ secrets.AMNESIA_BOT_PAT || secrets.GITHUB_TOKEN }}

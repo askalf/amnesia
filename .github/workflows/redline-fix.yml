@@ -39,9 +39,9 @@ permissions:
 jobs:
   fix:
     # Pinned so a change to the fix workflow reaches this repo only through a reviewed bump here.
-    uses: askalf/ci/.github/workflows/redline-fix-run.yml@041291c2272618aede0ff6de60acd9e572ad231d # main 2026-12-12, askalf/ci#308
+    uses: askalf/ci/.github/workflows/redline-fix-run.yml@419fe1a7234b566fe2fa86a10cd337af58ec8844 # main 2026-12-13, askalf/ci#311
     with:
-      redline-ref: 041291c2272618aede0ff6de60acd9e572ad231d
+      redline-ref: 419fe1a7234b566fe2fa86a10cd337af58ec8844
       # amnesia-fix is this repository's fix-lane runner: its own non-root account, one job
       # per registration. Only this workflow targets that label.
       runner-label: amnesia-fix
