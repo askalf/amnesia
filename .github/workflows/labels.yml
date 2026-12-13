@@ -42,7 +42,7 @@ jobs:
       contents: read
       issues: read # gh label list
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@07944d67c52c7e77a2f31fcba62098c33b022a81 # main 2026-12-13, askalf/ci#315
+      - uses: askalf/ci/actions/checkout-with-retry@732833dc4fbcefd2ec07c14750b88f3487501ab2 # main 2026-12-13, askalf/ci#316
         with:
           persist-credentials: false
 
