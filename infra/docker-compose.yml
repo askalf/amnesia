@@ -17,8 +17,8 @@
 # env below for engine requests, so the settings file is what enforces it.
 #
 # Deployed to /root/amnesia on the backend host (see DEPLOY.md). The host's
-# cloudflared (systemd) routes amnesia-origin.sprayberrylabs.com -> 127.0.0.1:8081, and the
-# API gate Worker on amnesia-api.sprayberrylabs.com proxies to that hostname.
+# cloudflared (systemd) carries the API gate Worker's private connection to 127.0.0.1:8081, and
+# also routes amnesia-origin.sprayberrylabs.com there.
 
 services:
   searxng:

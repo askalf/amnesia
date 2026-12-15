@@ -6,7 +6,7 @@ Three moving parts:
 |-------|-------|--------|
 | **Front-end** | Cloudflare Pages project `amnesia-site` (built from `main` by the Pages Git integration) | `https://amnesia.sprayberrylabs.com` |
 | **API gate** | Cloudflare Worker `amnesia-api-gate` ([`worker/`](../worker/)) | `https://amnesia-api.sprayberrylabs.com` |
-| **Backend** | This `infra/` stack on a Docker host at `/root/amnesia/` | `https://amnesia-origin.sprayberrylabs.com`, to Workers on the operator's zone (the gate is the one that calls it) |
+| **Backend** | This `infra/` stack on a Docker host at `/root/amnesia/` | `127.0.0.1:8081`, to the gate over a Workers VPC Service; also `https://amnesia-origin.sprayberrylabs.com`, to Workers on the operator's zone only |
 
 The front-end (`src/amnesia-search.html`, line ~945) calls
 `GET https://amnesia-api.sprayberrylabs.com/search?q=…&format=json`. Because that is a
@@ -116,8 +116,9 @@ timeout: its timeout is every search's deadline.
 
 `amnesia-api.sprayberrylabs.com` is the public API, but the API gate Worker's route takes it
 over (`worker/wrangler.toml`); it needs a proxied record only so the route has
-something to bind to. SearXNG itself is reached by the Worker at a second
-hostname, `amnesia-origin.sprayberrylabs.com` (why: [`worker/DEPLOY.md`](../worker/DEPLOY.md)).
+something to bind to. The gate reaches SearXNG over its `SEARXNG` binding, a private
+connection with no hostname. The second hostname, `amnesia-origin.sprayberrylabs.com`, is for
+a gate without that binding (both ways: [`worker/DEPLOY.md`](../worker/DEPLOY.md)).
 
 ```sh
 # Uses the cloudflared cert, not the scoped API token.
@@ -151,6 +152,9 @@ systemctl restart cloudflared
   - Account → Workers Scripts → Edit and Account → Account Settings →
     Read, on this account only;
   - Zone → Workers Routes → Edit, on `sprayberrylabs.com` only.
+
+  For the `SEARXNG` binding, Cloudflare also asks that the token belong to a
+  user with the Connectivity Directory Bind role.
 
   The canary fails once the token has under 14 days left. To renew it, edit
   the token's expiry in place (Edit on the token): its value stays the same,

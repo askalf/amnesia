@@ -541,6 +541,57 @@ describe('edge cache', () => {
   });
 });
 
+describe('private connection (the SEARXNG binding)', () => {
+  const bound = (answer = (url, init) => origin(url, init)) => {
+    const sent = [];
+    return { sent, env: { ...ENV, SEARXNG: { fetch: async (url, init) => { sent.push({ url, init }); return answer(url, init); } } } };
+  };
+
+  test('a bound gate calls SearXNG over the binding and never the public hostname', async () => {
+    for (const path of ['/search?q=hello&format=json', '/autocompleter?q=hello']) {
+      const { sent, env } = bound();
+      const r = await call(path, { env, headers: { cookie: await validCookie(1800) } });
+      assert.equal(r.status, 200, path);
+      assert.equal(calls.length, 0, 'nothing left by the public fetch');
+      assert.equal(sent.length, 1, path);
+      const url = new URL(sent[0].url);
+      assert.equal(url.protocol, 'http:', 'the service takes plain http only');
+      assert.equal(url.pathname, new URL(path, API).pathname);
+      assert.equal(url.searchParams.get('q'), 'hello');
+      assert.equal(sent[0].init.method, 'GET');
+      assert.equal(sent[0].init.headers.get('x-amnesia-gate'), ENV.ORIGIN_SECRET);
+      assert.equal(sent[0].init.headers.get('user-agent'), 'amnesia-api-gate/1.0');
+      assert.equal(sent[0].init.headers.get('cookie'), null, 'the client cookie is not forwarded');
+    }
+  });
+
+  test('a failed private connection → 502, and the public hostname is not tried', async () => {
+    const { sent, env } = bound(() => { throw new Error('tunnel down'); });
+    const r = await call('/search?q=x', { env, headers: { cookie: await validCookie() } });
+    assert.equal(r.status, 502);
+    assert.equal(r.json().error, 'origin_unreachable');
+    assert.equal(sent.length, 1);
+    assert.equal(calls.length, 0);
+    assert.equal(cache.size, 0);
+  });
+
+  test('the edge cache keys stay on ORIGIN_HOST, so a bound gate serves what an unbound one stored', async () => {
+    const headers = { cookie: await validCookie(1800) };
+    await call('/search?q=linux&format=json', { headers });
+    assert.deepEqual([...cache.keys()], [`${ORIGIN}/search?format=json&q=linux`]);
+    const { sent, env } = bound();
+    const r = await call('/search?q=linux&format=json', { env, headers });
+    assert.equal(r.status, 200);
+    assert.equal(sent.length, 0, 'a hit needs no origin trip');
+  });
+
+  test('a bound gate still refuses a search without a session, before any call', async () => {
+    const { sent, env } = bound();
+    assert.equal((await call('/search?q=x', { env })).status, 401);
+    assert.equal(sent.length, 0);
+  });
+});
+
 describe('origin secret', () => {
   test('without ORIGIN_SECRET the gate header is simply absent (the origin WAF rule is what refuses)', async () => {
     const env = { ...ENV, ORIGIN_SECRET: undefined };

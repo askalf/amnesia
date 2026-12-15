@@ -2,8 +2,9 @@
 # (/etc/cloudflared/config.yml) ABOVE the final `service: http_status:404`
 # catch-all, then `systemctl restart cloudflared`.
 #
-# amnesia-origin.sprayberrylabs.com is the hostname the API gate Worker proxies to; the
-# public amnesia-api.sprayberrylabs.com is the Worker's route and needs no ingress of its own.
+# amnesia-origin.sprayberrylabs.com is the hostname an API gate Worker with no SEARXNG binding
+# proxies to (worker/DEPLOY.md, "Two ways to SearXNG"); a gate with the binding needs no ingress
+# rule. The public amnesia-api.sprayberrylabs.com is the Worker's route and needs none either.
 # It rides the host's existing tunnel (a tunnel can serve hostnames
 # across multiple zones in the same CF account). DNS: a proxied CNAME
 # amnesia-origin.sprayberrylabs.com -> <tunnel-id>.cfargotunnel.com, created via

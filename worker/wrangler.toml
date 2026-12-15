@@ -20,9 +20,11 @@ account_id = "dfdf9f7ec6fe9f816bd9cdc6f2469eca"
 # Public vars (non-secret)
 [vars]
 ALLOWED_ORIGIN = "https://amnesia.sprayberrylabs.com"
-# The SearXNG origin the Worker proxies to — a SEPARATE tunnel hostname that is
-# NOT the public api host and NOT challenge-gated against the Worker. Provision
-# per worker/DEPLOY.md (cloudflared ingress amnesia-origin.sprayberrylabs.com -> :8081).
+# The SearXNG origin's public hostname. The gate goes there only when it has no SEARXNG
+# binding (below); its name is also the host in the edge cache's keys. It is a SEPARATE
+# tunnel hostname that is NOT the public api host and NOT challenge-gated against the
+# Worker. Provision per worker/DEPLOY.md (cloudflared ingress
+# amnesia-origin.sprayberrylabs.com -> :8081).
 ORIGIN_HOST = "https://amnesia-origin.sprayberrylabs.com"
 # Session cookie lifetime in seconds (Turnstile solved once, then skipped).
 # 6h (was 30min): the cookie is just an HMAC-signed solve time and expiry,
@@ -34,7 +36,7 @@ SESSION_TTL = "21600"
 SESSION_MAX_AGE = "86400"
 # Egress IP of the trusted front-end-verification bridge. Requests from this
 # IP skip Turnstile (the headless bridge can't solve it) but still pass
-# through the gate, the origin lock and the zone rate limit. Comma-separated;
+# through the gate and the zone rate limit. Comma-separated;
 # not a secret. Empty disables the bypass. docs/privacy-model.md discloses it.
 #
 # One entry: the bridge egresses from the box again. The dev2 residential
@@ -45,6 +47,13 @@ SESSION_MAX_AGE = "86400"
 # "Verification failed" (turnstile_required) while human browsers are fine;
 # re-check the bridge's egress and update this line.
 BRIDGE_IPS = "178.104.181.103"
+
+# The gate's way to SearXNG: the Workers VPC Service "amnesia-search", plain http to
+# 127.0.0.1:8081 on the backend host through its Cloudflare Tunnel, with no public hostname.
+# Your own gate needs its own service id, or no block at all (worker/DEPLOY.md step 2).
+[[vpc_services]]
+binding = "SEARXNG"
+service_id = "01a27bef-fbfb-78c3-8b7a-421e799836fb"
 
 # Route: take over amnesia-api.sprayberrylabs.com for the Worker.
 [[routes]]
