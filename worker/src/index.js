@@ -75,7 +75,9 @@
  *   TURNSTILE_SECRET (secret) — Turnstile secret key for siteverify
  *   SESSION_SECRET   (secret) — HMAC key signing the session cookie
  *   ORIGIN_SECRET    (secret) — shared header proving requests come from this Worker
- *   ORIGIN_HOST      (var)    — base URL of the SearXNG origin behind the tunnel
+ *   SEARXNG          (VPC Service): the private connection to SearXNG, with no public hostname
+ *   ORIGIN_HOST      (var):     base URL of the origin's public hostname, where a gate with no
+ *                               SEARXNG binding goes; also the host in the edge cache's keys
  *   ALLOWED_ORIGIN   (var)    — SPA origin allowed for CORS (https://amnesia.sprayberrylabs.com)
  *   SESSION_TTL      (var)    — cookie lifetime in seconds (default 1800)
  *   SESSION_MAX_AGE  (var)    — cap on a renewed session, from its solve (default 86400)
@@ -96,6 +98,9 @@ const SEARCH_CACHE_TTL = 180; // 3m — repeat searches at edge speed, results s
 // pageno; the rest are SearXNG search options a direct API caller may set.
 // Kept sorted: the cache key is built in this order.
 const SEARCH_PARAMS = ["categories", "format", "language", "pageno", "q", "safesearch", "time_range"];
+// The origin's base URL over the SEARXNG binding. The VPC Service decides where the request
+// goes, so the name only fills the Host header. Plain http: the service takes nothing else.
+const PRIVATE_ORIGIN = "http://amnesia-search";
 // Image proxy (see header).
 export const IMG_FIELDS = ["img_src", "thumbnail_src", "thumbnail"];
 export const IMG_MAX_BYTES = 8 * 1024 * 1024; // thumbnails are KBs; an original fallback can be MBs
@@ -234,7 +239,7 @@ export default {
     // cf_turnstile_token is not in SEARCH_PARAMS, so it never reaches the origin.
     const params = searchParams(url.searchParams);
     const originUrl =
-      originBase.replace(/\/$/, "") + url.pathname + "?" + params.toString();
+      (env.SEARXNG ? PRIVATE_ORIGIN : originBase.replace(/\/$/, "")) + url.pathname + "?" + params.toString();
 
     // Edge cache (see header). Keyed on the normalized query + SEARCH_PARAMS
     // so "Linux " and "linux" (and reordered or padded param spellings) share
@@ -270,7 +275,8 @@ export default {
 
     let originResp;
     try {
-      originResp = await fetch(originUrl, { method: "GET", headers: originHeaders });
+      const init = { method: "GET", headers: originHeaders };
+      originResp = await (env.SEARXNG ? env.SEARXNG.fetch(originUrl, init) : fetch(originUrl, init));
     } catch (e) {
       return json({ error: "origin_unreachable" }, 502, cors());
     }

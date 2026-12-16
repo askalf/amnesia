@@ -81,6 +81,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SESSION_SECRET`.
 
 ### Changed
+- **The API gate reaches SearXNG over a private connection.** The hosted gate
+  has a Workers VPC Service binding (`SEARXNG`) to the backend, through the
+  host's Cloudflare Tunnel, and no longer calls the public backend hostname.
+  That hostname is still there and still answers 403 to anything but a Worker
+  on the zone. A gate without the binding works as before, through
+  `ORIGIN_HOST`.
 - **The hosted instance moved to `amnesia.sprayberrylabs.com`.** The site, the
   API gate (`amnesia-api.sprayberrylabs.com`) and the backend hostname
   (`amnesia-origin.sprayberrylabs.com`) left the `amnesia.tax` domain, which
