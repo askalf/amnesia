@@ -110,7 +110,7 @@ function render(th) {
 
   return svgDoc({
     w: W, h: H, bold: false,
-    title: 'Check the claims yourself: four commands against the live amnesia.sprayberrylabs.com endpoints',
+    title: 'Check the claims yourself: commands run against the live amnesia.sprayberrylabs.com endpoints',
     desc: results.map((r) => `$ ${r.cmd} returns ${r.got} (${r.note})`).join('. ') + `. Checked ${stamp}.`,
     style: '.blink{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}',
     body: windowChrome({ w: W, h: H, chromeH: CHROME, title: 'check it yourself', right: 'live', theme: th }) + '\n' + els.join('\n'),
