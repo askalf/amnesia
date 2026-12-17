@@ -32,12 +32,6 @@ const CHECKS = [
     note: 'no session, no search',
   },
   {
-    cmd: "curl -so /dev/null -w '%{http_code}' 'https://amnesia-origin.sprayberrylabs.com/search?q=test'",
-    run: () => status('https://amnesia-origin.sprayberrylabs.com/search?q=test'),
-    expect: '403',
-    note: 'a direct request to the backend is refused',
-  },
-  {
     cmd: 'curl -so /dev/null -D - https://amnesia.sprayberrylabs.com/ | grep -ci unsafe-inline',
     run: () => unsafeInlineHeaders('https://amnesia.sprayberrylabs.com/'),
     expect: '0',

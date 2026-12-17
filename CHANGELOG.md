@@ -84,17 +84,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The API gate reaches SearXNG over a private connection.** The hosted gate
   has a Workers VPC Service binding (`SEARXNG`) to the backend, through the
   host's Cloudflare Tunnel, and no longer calls the public backend hostname.
-  That hostname is still there and still answers 403 to anything but a Worker
-  on the zone. A gate without the binding works as before, through
-  `ORIGIN_HOST`.
+  That hostname (`amnesia-origin.sprayberrylabs.com`) is gone, with the WAF
+  rule that locked it and the daily check of its 403. A gate without the
+  binding works as before, through `ORIGIN_HOST`.
 - **The hosted instance moved to `amnesia.sprayberrylabs.com`.** The site, the
   API gate (`amnesia-api.sprayberrylabs.com`) and the backend hostname
   (`amnesia-origin.sprayberrylabs.com`) left the `amnesia.tax` domain, which
   this project no longer holds: whatever is served there from now on is not
-  amnesia. The page and the SearXNG instance now call themselves amnesia. The
-  backend lock is a WAF rule on the Worker's zone (`cf.worker.upstream_zone`);
-  the gate still sends its `x-amnesia-gate` header, which the rule no longer
-  needs. **If your browser saved amnesia as a search engine, remove that entry
+  amnesia. The page and the SearXNG instance now call themselves amnesia. For a
+  backend with a hostname, the lock is a WAF rule on the Worker's zone
+  (`cf.worker.upstream_zone`); the gate still sends its `x-amnesia-gate`
+  header, which the rule no longer needs. **If your browser saved amnesia as a search engine, remove that entry
   and add it again from the new address:** the saved one keeps the old domain
   and would send your address-bar searches there.
 - `x-amnesia-cache` is sent to `BRIDGE_IPS` only, and the privacy model now
