@@ -81,16 +81,6 @@ jobs:
           [ "$code" = "401" ] || { echo "::error::unauthenticated /search returned $code (expected 401) — the gate may be open or broken"; exit 1; }
           echo "unauthenticated /search 401"
 
-      - name: Origin refuses anything that skipped the gate
-        run: |
-          set -euo pipefail
-          # The README says "try it" about this URL; the canary tries it daily.
-          # 403 is the WAF origin-lock rule. A 200 means search-origin is
-          # reachable around the gate; anything else means the origin moved.
-          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 'https://amnesia-origin.sprayberrylabs.com/search?q=test')
-          [ "$code" = "403" ] || { echo "::error::search-origin /search returned $code (expected 403) — the origin lock may be off"; exit 1; }
-          echo "search-origin /search 403"
-
       - name: OpenSearch description is served (not the SPA fallback)
         run: |
           set -euo pipefail

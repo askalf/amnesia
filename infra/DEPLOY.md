@@ -6,7 +6,7 @@ Three moving parts:
 |-------|-------|--------|
 | **Front-end** | Cloudflare Pages project `amnesia-site` (built from `main` by the Pages Git integration) | `https://amnesia.sprayberrylabs.com` |
 | **API gate** | Cloudflare Worker `amnesia-api-gate` ([`worker/`](../worker/)) | `https://amnesia-api.sprayberrylabs.com` |
-| **Backend** | This `infra/` stack on a Docker host at `/root/amnesia/` | `127.0.0.1:8081`, to the gate over a Workers VPC Service; also `https://amnesia-origin.sprayberrylabs.com`, to Workers on the operator's zone only |
+| **Backend** | This `infra/` stack on a Docker host at `/root/amnesia/` | `127.0.0.1:8081`, to the gate over a Workers VPC Service |
 
 The front-end (`src/amnesia-search.html`, line ~945) calls
 `GET https://amnesia-api.sprayberrylabs.com/search?q=…&format=json`. Because that is a
@@ -112,24 +112,27 @@ An engine that keeps timing out at the 3 s ceiling is a candidate for
 `disabled: true` (with a dated reason, like the others) rather than a longer
 timeout: its timeout is every search's deadline.
 
-## 2. DNS: both hostnames on the tunnel
+## 2. DNS: the API hostname on the tunnel
 
 `amnesia-api.sprayberrylabs.com` is the public API, but the API gate Worker's route takes it
 over (`worker/wrangler.toml`); it needs a proxied record only so the route has
 something to bind to. The gate reaches SearXNG over its `SEARXNG` binding, a private
-connection with no hostname. The second hostname, `amnesia-origin.sprayberrylabs.com`, is for
-a gate without that binding (both ways: [`worker/DEPLOY.md`](../worker/DEPLOY.md)).
+connection with no hostname. A gate without that binding needs a second hostname for the
+backend; `amnesia-origin.sprayberrylabs.com` stands for it here, and the hosted instance has
+none (both ways: [`worker/DEPLOY.md`](../worker/DEPLOY.md)).
 
 ```sh
 # Uses the cloudflared cert, not the scoped API token.
 cloudflared tunnel route dns <tunnel> amnesia-api.sprayberrylabs.com
+# Only for a gate without the SEARXNG binding:
 cloudflared tunnel route dns <tunnel> amnesia-origin.sprayberrylabs.com
 ```
 
 ## 3. cloudflared ingress
 
-Add the block from `cloudflared-ingress.snippet.yml` (the `search-origin`
-hostname → `:8081`) to `/etc/cloudflared/config.yml` (above the
+Only for a gate without the `SEARXNG` binding. Add the block from
+`cloudflared-ingress.snippet.yml` (the backend hostname → `:8081`) to
+`/etc/cloudflared/config.yml` (above the
 `http_status:404` catch-all), then:
 
 ```sh
@@ -139,11 +142,11 @@ systemctl restart cloudflared
 
 ## 4. API gate and Cloudflare edge (scoped API token)
 
-- **API gate Worker.** Deploy it and lock the origin to it, steps 3–4 of
+- **API gate Worker.** Deploy it, steps 3 and 4 of
   [`worker/DEPLOY.md`](../worker/DEPLOY.md): its three secrets, `wrangler
-  deploy`, and the WAF custom rule that blocks `amnesia-origin.sprayberrylabs.com`
-  for everything but a Worker on the zone. CORS is the Worker's job (it
-  names `ALLOWED_ORIGIN` on every answer); no Transform Rule is needed, and an
+  deploy`, and, if the backend has a hostname, the WAF custom rule that blocks
+  that hostname for everything but a Worker on the zone. CORS is the Worker's
+  job (it names `ALLOWED_ORIGIN` on every answer); no Transform Rule is needed, and an
   old one setting `Access-Control-Allow-Origin` on `amnesia-api.sprayberrylabs.com` should go.
 - **Deploy token.** `deploy-worker.yml` deploys with the repo secrets
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and the daily canary
@@ -165,7 +168,7 @@ systemctl restart cloudflared
   it sees the true client IP). The hosted instance allows 6 per 10 seconds.
 - **Bot Fight Mode** is off on the hosted zone. The gate does not depend on
   bot scores: Turnstile and the rate limit do that work.
-- Proxy (orange cloud) both records. They are, via the tunnel CNAMEs.
+- Proxy (orange cloud) every record from step 2. They are, via the tunnel CNAMEs.
 
 ## 5. Front-end — Pages domain + deploy
 
@@ -183,7 +186,6 @@ systemctl restart cloudflared
 curl -sI https://amnesia.sprayberrylabs.com                                                   # 200, HTML
 curl -s -o /dev/null -w '%{http_code}\n' https://amnesia-api.sprayberrylabs.com/healthz       # 200 (the Worker)
 curl -s -o /dev/null -w '%{http_code}\n' 'https://amnesia-api.sprayberrylabs.com/search?q=test&format=json'          # 401: no session
-curl -s -o /dev/null -w '%{http_code}\n' 'https://amnesia-origin.sprayberrylabs.com/search?q=test&format=json' # 403: origin lock
 # then load https://amnesia.sprayberrylabs.com in a browser and run a query
 ```
 

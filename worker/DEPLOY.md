@@ -29,8 +29,7 @@ back to `amnesia-api.sprayberrylabs.com` (infinite loop). It reaches SearXNG in 
   hostname to protect.
 - **`ORIGIN_HOST`**, when the gate has no such binding: a second proxied tunnel hostname,
   `amnesia-origin.sprayberrylabs.com`. Protect it so the public can't bypass Turnstile by
-  hitting it directly (step 4). The hosted instance still has this hostname, locked; its gate
-  no longer uses it.
+  hitting it directly (step 4). The hosted instance has no such hostname.
 
 With the binding, a failed request is a 502 and is not tried again at `ORIGIN_HOST`.
 

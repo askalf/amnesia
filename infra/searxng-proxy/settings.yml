@@ -26,8 +26,8 @@
 #
 # Metrics: /stats and /stats/errors (per-engine timing, error and timeout
 # counts) are on. They are not public: the Worker forwards only /search and
-# /autocompleter to the origin, and the origin hostname is WAF-locked to the
-# Worker, so they are reachable only on the host at 127.0.0.1:8081.
+# /autocompleter to the origin, and the hosted origin has no public hostname,
+# so they are reachable only on the host at 127.0.0.1:8081.
 
 use_default_settings:
   engines:

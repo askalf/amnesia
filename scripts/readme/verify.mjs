@@ -32,12 +32,6 @@ const CHECKS = [
     note: 'no session, no search',
   },
   {
-    cmd: "curl -so /dev/null -w '%{http_code}' 'https://amnesia-origin.sprayberrylabs.com/search?q=test'",
-    run: () => status('https://amnesia-origin.sprayberrylabs.com/search?q=test'),
-    expect: '403',
-    note: 'a direct request to the backend is refused',
-  },
-  {
     cmd: 'curl -so /dev/null -D - https://amnesia.sprayberrylabs.com/ | grep -ci unsafe-inline',
     run: () => unsafeInlineHeaders('https://amnesia.sprayberrylabs.com/'),
     expect: '0',
@@ -116,7 +110,7 @@ function render(th) {
 
   return svgDoc({
     w: W, h: H, bold: false,
-    title: 'Check the claims yourself: four commands against the live amnesia.sprayberrylabs.com endpoints',
+    title: 'Check the claims yourself: commands run against the live amnesia.sprayberrylabs.com endpoints',
     desc: results.map((r) => `$ ${r.cmd} returns ${r.got} (${r.note})`).join('. ') + `. Checked ${stamp}.`,
     style: '.blink{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}',
     body: windowChrome({ w: W, h: H, chromeH: CHROME, title: 'check it yourself', right: 'live', theme: th }) + '\n' + els.join('\n'),
