@@ -124,14 +124,13 @@ jobs:
           UNSCORED_OR_TEN: Packaging Signed-Releases
         run: |
           set -euo pipefail
-          # The API answers through a CDN that can hold a 404 for this path
-          # for hours while the result is there: on 2026-12-24 it served one
-          # cached 13 hours earlier, and this job went red on a score nobody
-          # had lost. The API ignores a query it does not know and the CDN
-          # caches each one apart, so a query no run has sent before reads the
-          # stored result itself. Three tries, each its own cache entry; a
-          # result that is still unreadable is a failure of its own, named
-          # apart from a drop.
+          # The API answers through a CDN that can hold a stale 404 for the
+          # plain path while the result is there. The API ignores a query it
+          # does not know and the CDN caches each query string apart, so a
+          # query no run or try has sent before misses the cache and reads the
+          # stored result. Each try uses its own query so a cached failure from
+          # one try cannot answer the next. A result still unreadable after
+          # three tries is reported as that, not as a score drop.
           url=https://api.securityscorecards.dev/projects/github.com/askalf/amnesia
           got=0
           for try in 1 2 3; do
