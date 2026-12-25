@@ -79,6 +79,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `infra/DEPLOY.md` and the tunnel snippet provision `search-origin`, the
   Worker's origin, instead of `api.amnesia.tax`; `worker/DEPLOY.md` sets
   `SESSION_SECRET`.
+- **Image and translation searches hold the 3 s ceiling too.** 500px (5 s
+  upstream) and Lingva (6 s) are on by default and were not pinned, so an
+  image search could wait 5 s for 500px. Both are pinned to 3 s in the hosted
+  settings and in the image's.
+- **The canary reads the Scorecard result, not a cached copy of it.** The
+  Scorecard API's CDN held a 404 for the project for 13 hours while the result
+  was there, and the canary went red on a score nobody had lost (2026-12-24).
+  The check now asks with a query the CDN has not cached, tries three times,
+  and reports an unreadable result as that, not as a drop.
 
 ### Changed
 - **The API gate reaches SearXNG over a private connection.** The hosted gate
@@ -107,6 +116,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dependabot covers `infra/` compose digests (SearXNG, gluetun); the
   ClusterFuzzLite build runs on PRs that change its inputs; the sponsors
   sync closes a bot PR the sponsor list no longer supports.
+- **SearXNG 2026.12.12.** The image and both hosted Compose files move to
+  the build the hosted instance runs (`2c7656a`), so the three pins match
+  each other and the host. Its engine defaults are the same as the 2026.12.6
+  build's (`649ac02`), so no engine is added, dropped or retimed by the move.
 
 ## [1.1.0] - 2026-09-25
 

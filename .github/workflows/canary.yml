@@ -124,8 +124,27 @@ jobs:
           UNSCORED_OR_TEN: Packaging Signed-Releases
         run: |
           set -euo pipefail
-          curl -sSf --max-time 20 -o sc.json \
-            https://api.securityscorecards.dev/projects/github.com/askalf/amnesia
+          # The API answers through a CDN that can hold a stale 404 for the
+          # plain path while the result is there. The API ignores a query it
+          # does not know and the CDN caches each query string apart, so a
+          # query no run or try has sent before misses the cache and reads the
+          # stored result. Each try uses its own query so a cached failure from
+          # one try cannot answer the next. A result still unreadable after
+          # three tries is reported as that, not as a score drop.
+          url=https://api.securityscorecards.dev/projects/github.com/askalf/amnesia
+          got=0
+          for try in 1 2 3; do
+            if curl -sSf --max-time 20 -o sc.json "${url}?canary=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}.${try}" \
+              && jq -e '(.score | type) == "number" and (.checks | type) == "array"' sc.json >/dev/null; then
+              got=1
+              break
+            fi
+            [ "$try" = 3 ] || sleep 10
+          done
+          if [ "$got" != 1 ]; then
+            echo "::error::Could not read the published Scorecard result in 3 tries. This says nothing about the score: check that the Scorecard workflow's last run on main published, and the badge in the README."
+            exit 1
+          fi
           score=$(jq -r '.score' sc.json)
           echo "Scorecard $score (commit $(jq -r '.repo.commit[0:8]' sc.json), $(jq -r '.date' sc.json))"
           jq -r '.checks[] | "  \(.score)\t\(.name)"' sc.json
