@@ -79,6 +79,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `infra/DEPLOY.md` and the tunnel snippet provision `search-origin`, the
   Worker's origin, instead of `api.amnesia.tax`; `worker/DEPLOY.md` sets
   `SESSION_SECRET`.
+- **The canary reads the Scorecard result, not a cached copy of it.** The
+  Scorecard API's CDN held a 404 for the project for 13 hours while the result
+  was there, and the canary went red on a score nobody had lost (2026-12-24).
+  The check now asks with a query the CDN has not cached, tries three times,
+  and reports an unreadable result as that, not as a drop.
 
 ### Changed
 - **The API gate reaches SearXNG over a private connection.** The hosted gate
@@ -107,7 +112,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dependabot covers `infra/` compose digests (SearXNG, gluetun); the
   ClusterFuzzLite build runs on PRs that change its inputs; the sponsors
   sync closes a bot PR the sponsor list no longer supports.
-
 ## [1.1.0] - 2026-09-25
 
 ### Added
