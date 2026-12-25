@@ -79,6 +79,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `infra/DEPLOY.md` and the tunnel snippet provision `search-origin`, the
   Worker's origin, instead of `api.amnesia.tax`; `worker/DEPLOY.md` sets
   `SESSION_SECRET`.
+- **Image and translation searches hold the 3 s ceiling too.** 500px (5 s
+  upstream) and Lingva (6 s) are on by default and were not pinned, so an
+  image search could wait 5 s for 500px. Both are pinned to 3 s in the hosted
+  settings and in the image's.
 - **The canary reads the Scorecard result, not a cached copy of it.** The
   Scorecard API's CDN held a 404 for the project for 13 hours while the result
   was there, and the canary went red on a score nobody had lost (2026-12-24).

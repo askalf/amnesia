@@ -337,6 +337,9 @@ engines:
   - name: artic
     timeout: 3.0     # upstream default is 4.0 s; would set the image-search deadline
 
+  - name: 500px
+    timeout: 3.0     # upstream default is 5 s; would set the image-search deadline
+
   # ============================================
   # VIDEOS
   # ============================================
@@ -367,6 +370,9 @@ engines:
 
   - name: mymemory translated
     timeout: 3.0     # upstream default is 5.0 s
+
+  - name: lingva
+    timeout: 3.0     # upstream default is 6.0 s
 
   - name: wordnik
     timeout: 3.0     # upstream default is 5.0 s
