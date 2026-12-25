@@ -112,6 +112,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dependabot covers `infra/` compose digests (SearXNG, gluetun); the
   ClusterFuzzLite build runs on PRs that change its inputs; the sponsors
   sync closes a bot PR the sponsor list no longer supports.
+- **SearXNG 2026.12.12.** The image and both hosted Compose files move to
+  the build the hosted instance runs (`2c7656a`), so the three pins match
+  each other and the host. Its engine defaults are the same as the 2026.12.6
+  build's (`649ac02`), so no engine is added, dropped or retimed by the move.
+
 ## [1.1.0] - 2026-09-25
 
 ### Added
