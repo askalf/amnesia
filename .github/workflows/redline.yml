@@ -47,9 +47,9 @@ jobs:
     # checked by the called workflow (open, not a draft, head in this repo) before anything is fetched.
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)
     # Pinned so a change to the review workflow reaches this repo only through a reviewed bump here.
-    uses: askalf/ci/.github/workflows/redline-review.yml@3a67cd68a229a72aafad50c78cdb6b44259b7605 # main 2026-12-21, askalf/ci#322
+    uses: askalf/ci/.github/workflows/redline-review.yml@3a6634ca5124b42edd977f8034e5f3d1680cb51a # main 2026-12-27, askalf/ci#328
     with:
-      redline-ref: 3a67cd68a229a72aafad50c78cdb6b44259b7605
+      redline-ref: 3a6634ca5124b42edd977f8034e5f3d1680cb51a
       # redline is this repository's ephemeral runner under its own account, reset between
       # jobs.
       runner-label: redline
