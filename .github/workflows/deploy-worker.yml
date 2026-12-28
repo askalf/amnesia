@@ -26,7 +26,7 @@ jobs:
     runs-on: [self-hosted, amnesia-exec]
     timeout-minutes: 5
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@8a73c58f85caf19b6fa5b1fc4a5a02c012751297 # main 2026-12-27, askalf/ci#333
+      - uses: askalf/ci/actions/checkout-with-retry@42df907d957c55a315e3ae8c92f0dd005ffafc26 # main 2026-12-28, askalf/ci#335
         with:
           persist-credentials: false
       - name: Deploy amnesia-api-gate worker
