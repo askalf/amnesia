@@ -41,7 +41,7 @@ jobs:
     runs-on: ${{ (github.repository != 'askalf/amnesia' || github.event.pull_request && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || fromJSON('["self-hosted","amnesia-exec"]') }}
     timeout-minutes: 40
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@ae76611fda8a5c0f43595bc07a1a6ec1c474449b # main 2026-12-29, askalf/ci#337
+      - uses: askalf/ci/actions/checkout-with-retry@9a720d854f56dceb6ec1d72740d779677c790c99 # main 2026-12-29, askalf/ci#339
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
