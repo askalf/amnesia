@@ -24,11 +24,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@9a720d854f56dceb6ec1d72740d779677c790c99 # main 2026-12-29, askalf/ci#339
+      - uses: askalf/ci/actions/checkout-with-retry@74437b4030314666e30df64a3458d3039fa402ac # main 2026-12-30, askalf/ci#342
         with:
           persist-credentials: false
 
-      - uses: askalf/ci/actions/fleet-status-check@9a720d854f56dceb6ec1d72740d779677c790c99 # main 2026-12-29, askalf/ci#339
+      - uses: askalf/ci/actions/fleet-status-check@74437b4030314666e30df64a3458d3039fa402ac # main 2026-12-30, askalf/ci#342
         with:
           min-own-exprs: '4'
           repo-only: fleet-status.yml fleet-status-backfill.yml canary.yml release.yml sponsors-readme.yml
