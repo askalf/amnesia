@@ -36,11 +36,13 @@ test('only recurring sponsors at $25/month and up are named', () => {
   assert.doesNotMatch(block, /under|small|once|tieronce/);
 });
 
-test('with nobody to name, the block is one sentence pointing at Sponsors', () => {
-  const block = renderReadmeBlock([]);
-  assert.ok(block.startsWith(README_START) && block.endsWith(README_END));
-  assert.match(block, /github\.com\/sponsors\/askalf/);
-  assert.equal(block.split('\n').length, 3);
+test('with nobody to name, the block holds nothing: no claim and no link', () => {
+  assert.equal(renderReadmeBlock([]), `${README_START}\n${README_END}`);
+  assert.equal(renderReadmeBlock(normalizeSponsors([node('small', 5)])), renderReadmeBlock([]));
+});
+
+test('with somebody to name, the block brings its own heading', () => {
+  assert.match(renderReadmeBlock(normalizeSponsors([node('ada', 25)])), /^<!-- sponsors:start -->\n## Sponsors\n\n.*github\.com\/sponsors\/askalf/);
 });
 
 test('the README carries one marked block that replaceReadmeBlock can find', () => {
@@ -48,7 +50,7 @@ test('the README carries one marked block that replaceReadmeBlock can find', () 
   assert.equal(readme.split(README_START).length, 2);
   const current = readme.slice(readme.indexOf(README_START), readme.indexOf(README_END) + README_END.length);
   assert.equal(replaceReadmeBlock(readme, current), readme);
-  assert.match(replaceReadmeBlock(readme, renderReadmeBlock([])), /github\.com\/sponsors\/askalf/);
+  assert.doesNotMatch(replaceReadmeBlock(readme, renderReadmeBlock([])), /github\.com\/sponsors\/askalf/);
   assert.throws(() => replaceReadmeBlock('no markers', renderReadmeBlock([])), /missing/);
 });
 
@@ -87,6 +89,6 @@ test('a sponsor display name renders as text, never as Markdown or HTML', () => 
   assert.ok(line, 'the sponsor is still listed');
   const name = line.slice('- [@evil](https://github.com/evil) '.length);
   assert.doesNotMatch(name, /(^|[^\\])(!\[|<img|\]\()/, 'no live image, tag or link survives');
-  assert.equal(block.split('\n').length, 5, 'a newline in the name cannot start a new README line');
+  assert.equal(block.split('\n').length, 7, 'a newline in the name cannot start a new README line');
   assert.equal(escapeMarkdownText('Big Co'), 'Big Co');
 });

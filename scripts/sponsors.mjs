@@ -65,13 +65,12 @@ export function escapeMarkdownText(value) {
   return value.replace(/\s+/g, ' ').replace(/[\\`*_{}[\]<>()#+\-.!|~&]/g, '\\$&');
 }
 
-/** The block, markers included: the $25+ monthly sponsors, or one sentence when there are none yet. */
+/** The block, markers included: the $25+ monthly sponsors under their own heading, or nothing between the markers when there are none to name. */
 export function renderReadmeBlock(sponsors) {
   const named = sponsors.filter((s) => !s.oneTime && s.monthly >= README_TIER_MIN_USD);
   const lines = [README_START];
-  if (named.length === 0) {
-    lines.push(`amnesia has no ads and no tracking, so it is funded by its users through [GitHub Sponsors](${SPONSOR_URL}): the VPN exit and the server behind the hosted instance are the running costs. Sponsors at $${README_TIER_MIN_USD}/month and up are listed here.`);
-  } else {
+  if (named.length > 0) {
+    lines.push('## Sponsors', '');
     lines.push(`amnesia has no ads and no tracking, so it is funded by its users through [GitHub Sponsors](${SPONSOR_URL}). Thank you:`);
     lines.push('');
     for (const s of named) lines.push(`- ${mention(s)}${s.name ? ` (${escapeMarkdownText(s.name)})` : ''}`);

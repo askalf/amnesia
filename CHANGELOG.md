@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fixed list of hostnames, on every redirect hop too. The site's CSP now allows images from the gate alone.
 
 ### Removed
+- **The Sponsors links, for now.** The page footers, the README badge and the
+  README section pointed at a GitHub Sponsors page that is not public yet. The
+  daily sync stays and leaves the README block empty until there is a sponsor
+  to name.
 - **The Cloudflare Web Analytics beacon.** It contradicted "no analytics":
   the page loaded a third-party script and reported page views. It is gone
   from the page, and the CSP no longer allows its two origins.
